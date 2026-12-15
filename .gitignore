@@ -1,0 +1,26 @@
+# Upstream G-MScreen XAPK (not part of this project)
+*.xapk
+G-MScreen_*
+
+# Built APKs / signing outputs (distributed via GitHub Releases)
+*.apk
+*.aab
+*.apks
+*.idsig
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/.idea/
+android/.kotlin/
+android/local.properties
+*.iml
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS / editors
+.DS_Store
+Thumbs.db

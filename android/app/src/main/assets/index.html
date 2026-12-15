@@ -1,0 +1,958 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1117">
+<title>Harrix STB-Mote</title>
+<style>
+  :root {
+    --bg: #080b11;
+    --card: #141a24;
+    --surface: #1b2230;
+    --line: #283244;
+    --line-hi: #3b4860;
+    --btn: #242c3b;
+    --btn-hi: #323d52;
+    --btn-down: #151b26;
+    --text: #eef2f9;
+    --muted: #8b95a8;
+    --accent: #3d7ff0;
+    --accent-hi: #69a4ff;
+    --accent-dark: #163a78;
+    --green: #43d17f;
+    --amber: #e6b450;
+    --red: #e2574f;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding: 10px 12px max(14px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(110% 55% at 50% 0%, #131b2a 0%, #090d14 55%, #070a0f 100%);
+    overscroll-behavior: none;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button {
+    cursor: pointer; user-select: none; -webkit-user-select: none;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .app { max-width: 560px; margin: 0 auto; }
+
+  /* ---------------------------------------------------------------- header */
+  header { padding: 2px 2px 0; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0; font-size: 23px; letter-spacing: -0.3px; }
+  .proto { color: var(--muted); font-size: 9px; white-space: nowrap; }
+  .connect-row { display: flex; gap: 7px; margin-top: 10px; }
+  #ip {
+    flex: 1; min-width: 0; height: 40px; padding: 0 12px;
+    background: #111722; color: var(--text);
+    border: 1px solid var(--line); border-radius: 11px;
+    font-size: 14px; outline: none;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.35);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  #ip:focus { border-color: var(--accent); box-shadow: inset 0 2px 4px rgba(0,0,0,.35), 0 0 0 3px rgba(61,127,240,.18); }
+  .key {
+    position: relative;
+    color: var(--text); height: 38px; padding: 0 12px;
+    font-size: 11px; font-weight: 700; letter-spacing: .015em;
+    border-radius: 11px;
+    border: 1px solid #3b4960;
+    border-bottom-color: #111722;
+    background: linear-gradient(180deg, #323d52 0%, #273042 48%, #202838 100%);
+    box-shadow:
+      0 2px 0 #0a0e15,
+      0 4px 8px rgba(0,0,0,.32),
+      inset 0 1px 0 rgba(255,255,255,.16),
+      inset 0 -2px 3px rgba(0,0,0,.24);
+    transition:
+      transform 80ms cubic-bezier(.2,.8,.3,1),
+      box-shadow 80ms ease,
+      background 100ms ease,
+      border-color 100ms ease,
+      filter 80ms ease;
+    touch-action: manipulation;
+  }
+  .key:disabled { opacity: .45; }
+  .key.primary {
+    background: linear-gradient(180deg, #63a0ff 0%, #3d7ff0 52%, #2f6bd6 100%);
+    border-color: #8ab7ff; border-bottom-color: #163a78; color: #fff;
+    box-shadow:
+      0 2px 0 #163a78,
+      0 5px 12px rgba(61,127,240,.35),
+      inset 0 1px 0 rgba(255,255,255,.34),
+      inset 0 -2px 3px rgba(10,33,80,.3);
+  }
+  .key.primary.connected {
+    background: linear-gradient(180deg, #323d52 0%, #273042 48%, #202838 100%);
+    border-color: #3b4960; border-bottom-color: #111722; color: var(--text);
+    box-shadow:
+      0 2px 0 #0a0e15,
+      0 4px 8px rgba(0,0,0,.32),
+      inset 0 1px 0 rgba(255,255,255,.16),
+      inset 0 -2px 3px rgba(0,0,0,.24);
+  }
+  .key.danger { background: linear-gradient(180deg, #f0746c, #d94a42 55%, #b2352e); color: #fff; }
+  .key.pressed, .key:active {
+    background: linear-gradient(180deg, #1d2431 0%, #222a39 100%);
+    border-color: #1a212d;
+    transform: translateY(2px) scale(.975);
+    box-shadow:
+      0 0 0 #0a0e15,
+      0 1px 2px rgba(0,0,0,.35),
+      inset 0 2px 5px rgba(0,0,0,.5),
+      inset 0 -1px 0 rgba(255,255,255,.05);
+    filter: brightness(.97);
+  }
+  .key.primary.pressed, .key.primary:active {
+    background: linear-gradient(180deg, #2f6bd6 0%, #2558ba 100%);
+    border-color: #1c4b9f;
+    filter: brightness(1.02);
+    box-shadow:
+      0 0 0 #163a78,
+      0 2px 5px rgba(0,0,0,.35),
+      0 0 14px rgba(61,127,240,.35),
+      inset 0 2px 6px rgba(9,30,72,.55);
+  }
+  .key.primary.connected.pressed, .key.primary.connected:active {
+    background: linear-gradient(180deg, #1d2431 0%, #222a39 100%);
+    border-color: #1a212d;
+    box-shadow:
+      0 0 0 #0a0e15,
+      0 1px 2px rgba(0,0,0,.35),
+      inset 0 2px 5px rgba(0,0,0,.5);
+  }
+  #scanBtn { width: 64px; padding: 0; }
+  #connectBtn { width: 102px; padding: 0; }
+
+  .device-line {
+    margin-top: 7px; min-height: 14px; color: var(--muted);
+    font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip {
+    background: #1b2230; border: 1px solid var(--line); color: var(--text);
+    border-radius: 999px; height: 25px; padding: 0 10px; font-size: 10px;
+  }
+  .chip:hover { border-color: var(--accent); }
+
+  /* ---------------------------------------------------------------- remote */
+  .remote {
+    position: relative;
+    margin-top: 12px; padding: 14px 14px 12px;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.075) 0%, rgba(255,255,255,0) 46%),
+      linear-gradient(165deg, #1c2433 0%, #141a25 45%, #0e131c 100%);
+    border: 1px solid #2b3548;
+    border-radius: 26px;
+    box-shadow:
+      0 20px 45px rgba(0,0,0,.5),
+      0 2px 0 rgba(255,255,255,.05) inset,
+      0 -1px 0 rgba(0,0,0,.6) inset;
+  }
+  .top-row {
+    display: grid; grid-template-columns: 50px repeat(4, 1fr);
+    gap: 7px; align-items: center;
+  }
+  .top-row .key { height: 44px; font-size: 10px; padding: 0; }
+  .power {
+    position: relative;
+    width: 50px; height: 50px; border-radius: 50%; padding: 0;
+    background:
+      radial-gradient(circle at 36% 24%, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 32%),
+      radial-gradient(circle at 50% 45%, #ff8178 0%, #e2574f 42%, #c73d36 72%, #9e2a25 100%);
+    color: #fff; font-size: 8.5px; font-weight: 800; letter-spacing: .05em;
+    border: 1px solid #ff9c94;
+    box-shadow:
+      0 3px 0 #641713,
+      0 6px 14px rgba(0,0,0,.45),
+      0 0 18px rgba(226,87,79,.18),
+      inset 0 2px 2px rgba(255,255,255,.34),
+      inset 0 -3px 5px rgba(0,0,0,.28);
+    transition:
+      transform 80ms cubic-bezier(.2,.8,.3,1),
+      box-shadow 80ms ease,
+      background 90ms ease,
+      filter 80ms ease;
+  }
+  .power.pressed, .power:active {
+    transform: translateY(3px) scale(.95);
+    background:
+      radial-gradient(circle at 36% 24%, rgba(255,255,255,.6) 0%, rgba(255,255,255,0) 30%),
+      radial-gradient(circle at 50% 45%, #ff9a92 0%, #ef655c 45%, #cf433b 78%, #9e2a25 100%);
+    box-shadow:
+      0 0 0 #641713,
+      0 2px 5px rgba(0,0,0,.4),
+      0 0 24px rgba(226,87,79,.5),
+      inset 0 2px 5px rgba(0,0,0,.25);
+    filter: brightness(1.06);
+  }
+
+  .middle {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 10px; margin-top: 11px;
+  }
+  .numbers-col { flex: none; width: 100%; max-width: 210px; margin: 0 auto; }
+  .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .numpad .key {
+    height: 37px; font-size: 19px; font-weight: 700; padding: 0;
+    border-radius: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .blank { visibility: hidden; }
+  .colors { display: flex; justify-content: center; gap: 7px; margin-top: 8px; }
+  .color {
+    position: relative; width: 28px; height: 28px; border-radius: 50%; padding: 0;
+    font-size: 8.5px; font-weight: 800; color: #fff;
+    border: 1px solid rgba(255,255,255,.28);
+    box-shadow:
+      0 3px 0 rgba(0,0,0,.42),
+      0 5px 8px rgba(0,0,0,.3),
+      inset 0 2px 2px rgba(255,255,255,.34),
+      inset 0 -2px 3px rgba(0,0,0,.28);
+    transition:
+      transform 80ms cubic-bezier(.2,.8,.3,1),
+      box-shadow 80ms ease,
+      filter 80ms ease,
+      background 90ms ease;
+  }
+  .color.red { background: radial-gradient(circle at 35% 24%, #ff8b83, #d94f4a 52%, #a4322d); }
+  .color.green { background: radial-gradient(circle at 35% 24%, #73e5a3, #3fae6a 52%, #2b7d4b); }
+  .color.yellow { background: radial-gradient(circle at 35% 24%, #ffe088, #d8a93a 52%, #a37a21); color: #241c0c; }
+  .color.blue { background: radial-gradient(circle at 35% 24%, #82adff, #3f74d6 52%, #2a52a3); }
+  .color.pressed, .color:active {
+    transform: translateY(3px) scale(.93);
+    box-shadow:
+      0 0 0 rgba(0,0,0,.42),
+      0 1px 2px rgba(0,0,0,.3),
+      inset 0 2px 4px rgba(0,0,0,.3);
+    filter: brightness(1.14);
+  }
+
+  .dpad {
+    position: relative; flex: none; width: min(56vw, 216px); max-width: 216px;
+    margin: 0 auto; aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 36%, #2e384d 0%, #1a2231 50%, #101621 100%);
+    border: 1px solid #323e54;
+    box-shadow:
+      0 6px 0 #080b12,
+      0 12px 22px rgba(0,0,0,.48),
+      inset 0 2px 3px rgba(255,255,255,.1),
+      inset 0 -8px 15px rgba(0,0,0,.5);
+    touch-action: none;
+    user-select: none; -webkit-user-select: none;
+  }
+  .dpad::before {
+    content: ""; position: absolute; inset: 9%; z-index: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.07);
+    box-shadow:
+      inset 0 1px 2px rgba(255,255,255,.06),
+      inset 0 -2px 4px rgba(0,0,0,.35),
+      0 1px 0 rgba(0,0,0,.5);
+    pointer-events: none;
+  }
+  .dpad::after {
+    content: ""; position: absolute; inset: 2%; z-index: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 38%);
+    pointer-events: none; opacity: .55;
+  }
+  .arrow {
+    position: absolute; z-index: 1; padding: 0;
+    display: grid; place-items: center;
+    background: transparent; border: none; border-radius: 50%;
+    color: #aebad1; font-size: clamp(13px, 3.9vw, 18px); line-height: 1;
+    text-shadow: 0 1px 2px rgba(0,0,0,.65), 0 -1px 0 rgba(255,255,255,.06);
+    transition:
+      color 80ms ease,
+      background 110ms ease,
+      transform 80ms cubic-bezier(.2,.8,.3,1),
+      box-shadow 110ms ease,
+      text-shadow 80ms ease;
+    touch-action: none;
+  }
+  .arrow.up { top: 2%; left: 50%; width: 44%; height: 27%; transform: translateX(-50%); padding-bottom: 5%; }
+  .arrow.down { bottom: 2%; left: 50%; width: 44%; height: 27%; transform: translateX(-50%); padding-top: 5%; }
+  .arrow.left { left: 2%; top: 50%; width: 27%; height: 44%; transform: translateY(-50%); padding-right: 5%; }
+  .arrow.right { right: 2%; top: 50%; width: 27%; height: 44%; transform: translateY(-50%); padding-left: 5%; }
+  .arrow.pressed, .arrow:active {
+    color: #ffffff;
+    background: radial-gradient(circle at 50% 50%, rgba(105,164,255,.42) 0%, rgba(76,141,246,.16) 46%, rgba(76,141,246,0) 74%);
+    text-shadow: 0 0 10px rgba(105,164,255,.85);
+    box-shadow: inset 0 0 12px rgba(105,164,255,.18);
+  }
+  .arrow.up.pressed, .arrow.up:active { transform: translateX(-50%) translateY(2px) scale(.93); }
+  .arrow.down.pressed, .arrow.down:active { transform: translateX(-50%) translateY(-2px) scale(.93); }
+  .arrow.left.pressed, .arrow.left:active { transform: translateY(-50%) translateX(2px) scale(.93); }
+  .arrow.right.pressed, .arrow.right:active { transform: translateY(-50%) translateX(-2px) scale(.93); }
+
+  .ok-key {
+    position: absolute; z-index: 2;
+    left: 26%; top: 26%; width: 48%; height: 48%;
+    display: grid; place-items: center; padding: 0;
+    border-radius: 50%; border: 1px solid #7fb1ff; color: #fff;
+    background:
+      radial-gradient(circle at 38% 24%, rgba(255,255,255,.42) 0%, rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 50% 45%, #5d9dff 0%, #3d7ff0 48%, #285fc9 82%, #1c4596 100%);
+    font-size: clamp(16px, 4.6vw, 22px); font-weight: 800; letter-spacing: .06em;
+    text-shadow: 0 1px 2px rgba(0,0,0,.4);
+    box-shadow:
+      0 5px 0 #132f63,
+      0 9px 0 #0c1f44,
+      0 14px 24px rgba(0,0,0,.5),
+      0 0 0 5px #121925,
+      0 0 0 6px rgba(255,255,255,.07),
+      inset 0 2px 3px rgba(255,255,255,.38),
+      inset 0 -5px 8px rgba(8,26,64,.55);
+    transition:
+      transform 90ms cubic-bezier(.2,.8,.3,1),
+      box-shadow 90ms ease,
+      filter 90ms ease,
+      background 90ms ease,
+      border-color 90ms ease;
+    will-change: transform;
+    touch-action: none;
+  }
+  .ok-key::before {
+    content: ""; position: absolute; inset: -8px; border-radius: 50%;
+    border: 1px solid rgba(105,164,255,0);
+    transition: inset 130ms ease, border-color 130ms ease;
+    pointer-events: none;
+  }
+  .ok-key.pressed, .ok-key:active {
+    transform: translateY(4px) scale(.94);
+    border-color: #b1d0ff;
+    background:
+      radial-gradient(circle at 38% 24%, rgba(255,255,255,.52) 0%, rgba(255,255,255,0) 32%),
+      radial-gradient(circle at 50% 45%, #7ab0ff 0%, #4e8dfa 48%, #2f68d6 82%, #1c4596 100%);
+    box-shadow:
+      0 1px 0 #132f63,
+      0 3px 0 #0c1f44,
+      0 5px 10px rgba(0,0,0,.45),
+      0 0 0 5px #121925,
+      0 0 0 6px rgba(255,255,255,.09),
+      0 0 24px rgba(76,141,246,.58),
+      inset 0 2px 5px rgba(255,255,255,.28),
+      inset 0 -3px 6px rgba(8,26,64,.5);
+  }
+  .ok-key.pressed::before, .ok-key:active::before {
+    inset: -12px;
+    border-color: rgba(105,164,255,.3);
+  }
+
+  .row { display: grid; gap: 6px; margin-top: 9px; }
+  .row .key { padding: 0 2px; height: 37px; font-size: 10px; }
+  .row.six { grid-template-columns: repeat(6, 1fr); }
+  .row.six .key { font-size: 9.5px; }
+  .row.media { grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  .row.media .key {
+    height: 35px; font-size: 13px; font-family: "Segoe UI Symbol", "Noto Sans Symbols2", sans-serif;
+  }
+  .row.media .key.record { background: linear-gradient(180deg, #f0746c, #d94a42 55%, #b2352e); color: #fff; font-size: 11px; }
+  .row.util { grid-template-columns: repeat(4, 1fr); }
+  .row.util .key { height: 35px; font-size: 9.5px; }
+
+  .status-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+    font-size: 11.5px;
+  }
+  #status { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #status::before {
+    content: ""; display: inline-block; width: 9px; height: 9px;
+    margin-right: 8px; border-radius: 50%; vertical-align: 1px;
+    background: var(--muted);
+  }
+  #status.busy::before { background: var(--amber); }
+  #status.ok::before { background: var(--green); box-shadow: 0 0 7px rgba(67, 209, 127, .55); }
+  #status.err::before { background: var(--red); }
+  .last { color: var(--muted); font-size: 9.5px; white-space: nowrap; }
+  .tiny {
+    flex: 0 0 auto; height: 26px; padding: 0 9px;
+    background: transparent; border: 1px solid var(--line); border-radius: 8px;
+    color: var(--muted); font-size: 9.5px;
+  }
+  .tiny:hover { color: var(--text); border-color: #344056; }
+  #consoleBtn.ready { color: var(--text); border-color: #344056; }
+
+  /* --------------------------------------------------------------- console */
+  .console {
+    margin-top: 11px; padding: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  }
+  .console.hidden { display: none; }
+  .console-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .console-head strong { font-size: 12px; letter-spacing: .2px; }
+  .console-inputs { display: flex; align-items: center; gap: 7px; }
+  #rid {
+    width: 70px; height: 33px; padding: 0 8px;
+    background: #0f141d; border: 1px solid var(--line); border-radius: 8px;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px;
+    outline: none;
+  }
+  .check { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; }
+  .check input { accent-color: var(--accent); }
+  #sendRaw { height: 33px; margin-left: auto; padding: 0 14px; }
+  #body {
+    width: 100%; margin-top: 7px; min-height: 62px; resize: vertical;
+    padding: 8px; background: #0f141d; color: var(--text);
+    border: 1px solid var(--line); border-radius: 9px;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11px;
+    outline: none;
+  }
+  #body:focus, #rid:focus { border-color: var(--accent); }
+  #out {
+    margin: 8px 0 0; padding: 8px; max-height: 220px; overflow: auto;
+    background: #0b0e14; border-radius: 9px;
+    color: #c7d2e5; font-size: 10px; line-height: 1.45;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    white-space: pre-wrap; word-break: break-all;
+  }
+
+  .chip.pressed, .chip:active, .tiny.pressed, .tiny:active {
+    transform: translateY(1px) scale(.97);
+    filter: brightness(1.15);
+  }
+
+  @media (max-width: 380px) {
+    body { padding-left: 9px; padding-right: 9px; }
+    h1 { font-size: 20px; }
+    .proto { display: none; }
+    .remote { padding: 12px 12px 10px; border-radius: 22px; }
+    .top-row { grid-template-columns: 44px repeat(4, 1fr); gap: 4px; }
+    .power { width: 44px; height: 44px; font-size: 8px; }
+    .top-row .key { height: 40px; font-size: 9px; }
+    .numpad { gap: 5px; }
+    .numpad .key { height: 36px; font-size: 17px; border-radius: 10px; }
+    .numbers-col { max-width: 196px; }
+    .dpad { width: min(60vw, 200px); max-width: 200px; }
+    .colors { gap: 5px; margin-top: 7px; }
+    .color { width: 24px; height: 24px; font-size: 8px; }
+    .row { gap: 5px; margin-top: 8px; }
+    .row.six .key { font-size: 8.5px; }
+    .row.media .key { font-size: 11px; height: 32px; }
+    .row.util .key { height: 33px; }
+    .last { display: none; }
+    #connectBtn { width: 90px; }
+    #scanBtn { width: 56px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="head">
+      <h1>Harrix STB-Mote</h1>
+      <span class="proto">UDP 25860 &middot; TCP 20001</span>
+    </div>
+    <div class="connect-row">
+      <input id="ip" type="text" inputmode="decimal" spellcheck="false"
+             autocomplete="off" placeholder="STB IP" value="192.168.100.6">
+      <button id="scanBtn" class="key">Scan</button>
+      <button id="connectBtn" class="key primary">Connect</button>
+    </div>
+    <div class="device-line" id="deviceLine">Not connected</div>
+    <div class="chips" id="devices"></div>
+  </header>
+
+  <main class="remote">
+    <div class="top-row">
+      <button class="power" data-key="power">PWR</button>
+      <button class="key" data-key="mute">MUTE</button>
+      <button class="key" data-key="home">HOME</button>
+      <button class="key" data-key="menu">MENU</button>
+      <button class="key" data-key="back">BACK</button>
+    </div>
+
+    <div class="middle">
+      <div class="dpad" id="dpad" role="group" aria-label="Directional pad">
+        <button class="arrow up" data-key="up" data-repeat aria-label="Up">&#9650;</button>
+        <button class="arrow right" data-key="right" data-repeat aria-label="Right">&#9654;</button>
+        <button class="arrow down" data-key="down" data-repeat aria-label="Down">&#9660;</button>
+        <button class="arrow left" data-key="left" data-repeat aria-label="Left">&#9664;</button>
+        <button class="ok-key" data-key="ok" data-repeat aria-label="OK">OK</button>
+      </div>
+
+      <div class="numbers-col">
+        <div class="numpad">
+          <button class="key" data-key="1">1</button>
+          <button class="key" data-key="2">2</button>
+          <button class="key" data-key="3">3</button>
+          <button class="key" data-key="4">4</button>
+          <button class="key" data-key="5">5</button>
+          <button class="key" data-key="6">6</button>
+          <button class="key" data-key="7">7</button>
+          <button class="key" data-key="8">8</button>
+          <button class="key" data-key="9">9</button>
+          <span class="blank"></span>
+          <button class="key" data-key="0">0</button>
+          <span class="blank"></span>
+        </div>
+        <div class="colors">
+          <button class="color red" data-key="red">R</button>
+          <button class="color green" data-key="green">G</button>
+          <button class="color yellow" data-key="yellow">Y</button>
+          <button class="color blue" data-key="blue">B</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row six">
+      <button class="key" data-key="voldown" data-repeat>VOL &minus;</button>
+      <button class="key" data-key="volup" data-repeat>VOL +</button>
+      <button class="key" data-key="pagedown" data-repeat>CH &minus;</button>
+      <button class="key" data-key="pageup" data-repeat>CH +</button>
+      <button class="key" data-key="epg">EPG</button>
+      <button class="key" data-key="recall">RECALL</button>
+    </div>
+
+    <div class="row media">
+      <button class="key" data-key="prev">|&#9664;</button>
+      <button class="key" data-key="rew">&#9664;&#9664;</button>
+      <button class="key" data-key="play">&#9654;</button>
+      <button class="key" data-key="pause">&#8545;</button>
+      <button class="key" data-key="stop">&#9632;</button>
+      <button class="key" data-key="next">&#9654;|</button>
+      <button class="key" data-key="ff">&#9654;&#9654;</button>
+      <button class="key record" data-key="record">&#9679;</button>
+    </div>
+
+    <div class="row util">
+      <button class="key" data-key="txt">TXT</button>
+      <button class="key" data-key="sub">SUB</button>
+      <button class="key" data-key="usb">USB</button>
+      <button class="key" data-key="tvradio">TV / RADIO</button>
+    </div>
+
+    <div class="status-row">
+      <span id="status">Starting&hellip;</span>
+      <span class="last" id="last"></span>
+      <button class="tiny" id="consoleBtn">Console</button>
+    </div>
+  </main>
+
+  <section class="console hidden" id="console">
+    <div class="console-head">
+      <strong>Command console</strong>
+      <span>
+        <button class="tiny" id="clearRaw">Clear</button>
+        <button class="tiny" id="closeRaw">Close</button>
+      </span>
+    </div>
+    <div class="console-inputs">
+      <input id="rid" type="number" value="998" aria-label="request id">
+      <label class="check"><input type="checkbox" id="readReply" checked> read reply (1&nbsp;s)</label>
+      <button class="key primary" id="sendRaw">Send frame</button>
+    </div>
+    <textarea id="body" spellcheck="false"
+              placeholder="body XML, e.g. &lt;KeyValue&gt;5&lt;/KeyValue&gt;"></textarea>
+    <pre id="out">Frames are sent on the live control socket.
+Use this to probe unknown request ids.</pre>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (sel) => document.querySelector(sel);
+  const statusEl = $('#status');
+  const lastEl = $('#last');
+  const ipEl = $('#ip');
+  const scanBtn = $('#scanBtn');
+  const connectBtn = $('#connectBtn');
+  const deviceLine = $('#deviceLine');
+  const chipBox = $('#devices');
+  const consoleEl = $('#console');
+  const consoleBtn = $('#consoleBtn');
+  const outEl = $('#out');
+
+  const state = { connected: false, device: null, devices: [], lastScan: 0, mode: 'xml' };
+  const bodyEl = $('#body');
+
+  function setConsoleMode(mode) {
+    state.mode = mode === 'json' ? 'json' : 'xml';
+    bodyEl.placeholder = state.mode === 'json'
+      ? 'JSON fields, e.g. "array":[{"KeyValue":"5"}] (or a full object)'
+      : 'body XML, e.g. <KeyValue>5</KeyValue>';
+  }
+  const PRETTY = {
+    power: 'Power', mute: 'Mute', home: 'Home', menu: 'Menu', back: 'Back',
+    up: 'Up', down: 'Down', left: 'Left', right: 'Right', ok: 'OK',
+    red: 'Red', green: 'Green', yellow: 'Yellow', blue: 'Blue',
+    volup: 'VOL+', voldown: 'VOL-', pageup: 'CH+', pagedown: 'CH-',
+    epg: 'EPG', recall: 'Recall', tvradio: 'TV/Radio',
+    txt: 'TXT', sub: 'SUB', usb: 'USB',
+    prev: 'Previous', rew: 'Rewind', play: 'Play', pause: 'Pause',
+    stop: 'Stop', next: 'Next', ff: 'Forward', record: 'Record'
+  };
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text;
+    statusEl.className = kind || '';
+  }
+
+  function saveIp() {
+    try { localStorage.setItem('stb_ip', ipEl.value.trim()); } catch (_) {}
+  }
+
+  function validIp(text) {
+    return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(text);
+  }
+
+  // ------------------------------------------------------------- native glue
+
+  window.Native = {
+    emit(type, data) {
+      switch (type) {
+        case 'device':
+          addDevice(data);
+          break;
+        case 'scanDone':
+          scanBtn.disabled = false;
+          if (data.count === 0) {
+            setStatus('No broadcasts found - enter the IP and Connect', 'err');
+          } else if (data.count === 1 && state.devices.length === 1 && !state.connected) {
+            ipEl.value = state.devices[0].ip;
+            saveIp();
+            setStatus('Found 1 device - connecting...', 'busy');
+            connectNow();
+          } else if (!state.connected) {
+            setStatus(data.count + ' devices found - pick one', 'ok');
+          }
+          break;
+        case 'scanError':
+          scanBtn.disabled = false;
+          setStatus('Scan failed: ' + data.message, 'err');
+          break;
+        case 'connected':
+          onConnected(data);
+          break;
+        case 'error':
+          connectBtn.disabled = false;
+          setStatus('Connection failed: ' + data.message, 'err');
+          break;
+        case 'disconnected':
+          resetConnection(data.message || 'Disconnected');
+          break;
+        case 'lost':
+          resetConnection('Connection lost: ' + data.message);
+          break;
+        case 'sent':
+          lastEl.textContent = 'sent ' + (PRETTY[data.name] || data.name) + ' (' + data.code + ')'
+            + (data.mode ? ' ' + data.mode.toUpperCase() : '');
+          break;
+        case 'keyError':
+          setStatus('Key failed: ' + data.message, 'err');
+          break;
+        case 'console':
+          appendConsole(data.text);
+          break;
+      }
+    }
+  };
+
+  // Browser preview fallback (the APK always injects window.Android first).
+  if (!window.Android) {
+    window.Android = {
+      scan() {
+        setTimeout(() => {
+          window.Native.emit('device', {
+            ip: '192.168.100.6', recordIp: '192.168.100.6', model: 'GN-MAMO',
+            sn: '090110362354', platform: 96, sw: 344, sat: true, sat2ip: false
+          });
+          window.Native.emit('scanDone', { count: 1 });
+        }, 350);
+      },
+      connect(ip) {
+        setTimeout(() => {
+          window.Native.emit('connected', {
+            ip, recordIp: ip, model: 'GN-MAMO', sn: '090110362354',
+            platform: 96, sw: 344, profile: 'standard', mode: 'json'
+          });
+        }, 450);
+      },
+      disconnect() {
+        setTimeout(() => window.Native.emit('disconnected', { message: 'Disconnected' }), 150);
+      },
+      key(name) {
+        setTimeout(() => window.Native.emit('sent', { name, code: 0 }), 40);
+      },
+      raw(rid, body) {
+        setTimeout(() => {
+          window.Native.emit('console', {
+            text: '>> demo frame request ' + rid + '\n<< (demo mode - no socket)\n\n'
+          });
+        }, 120);
+      }
+    };
+  }
+
+  const bridge = window.Android;
+
+  // ------------------------------------------------------------- haptics
+
+  // Native performHapticFeedback via StbBridge.haptic(kind); navigator.vibrate
+  // is the browser-preview fallback.
+  const HAPTIC_MS = { ok: 22, power: 18, dpad: 12, tick: 8, key: 9 };
+  function haptic(kind) {
+    const k = kind || 'key';
+    try {
+      if (bridge && typeof bridge.haptic === 'function') {
+        bridge.haptic(k);
+        return;
+      }
+      if (navigator.vibrate) {
+        navigator.vibrate(HAPTIC_MS[k] || HAPTIC_MS.key);
+      }
+    } catch (_) {}
+  }
+
+  const HAPTIC_KINDS = {
+    ok: 'ok', power: 'power',
+    up: 'dpad', down: 'dpad', left: 'dpad', right: 'dpad'
+  };
+  // Every button gets a tactile tap; remote keys get key-specific feedback.
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target;
+    const btn = target && target.closest ? target.closest('button') : null;
+    if (!btn || btn.disabled) {
+      return;
+    }
+    const key = btn.dataset ? btn.dataset.key : null;
+    haptic(key ? (HAPTIC_KINDS[key] || 'key') : 'key');
+  }, { capture: true, passive: true });
+
+  // ------------------------------------------------------------- connection
+
+  function connectNow() {
+    const ip = ipEl.value.trim();
+    if (!validIp(ip)) {
+      setStatus('Enter a valid STB IP address', 'err');
+      return;
+    }
+    saveIp();
+    connectBtn.disabled = true;
+    setStatus('Connecting to ' + ip + ' ...', 'busy');
+    bridge.connect(ip);
+  }
+
+  function onConnected(d) {
+    state.connected = true;
+    state.device = d;
+    const mode = d.mode === 'json' ? 'json' : 'xml';
+    setConsoleMode(mode);
+    connectBtn.disabled = false;
+    connectBtn.textContent = 'Disconnect';
+    connectBtn.classList.add('connected');
+    ipEl.value = d.ip || ipEl.value.trim();
+    saveIp();
+    deviceLine.textContent = d.model + '  \u00b7  SN ' + d.sn
+      + '  \u00b7  platform ' + d.platform + '  \u00b7  sw ' + d.sw
+      + '  \u00b7  ' + mode.toUpperCase();
+    setStatus('Connected \u00b7 ' + d.model + ' (' + (d.profile || 'standard')
+      + ' key map, ' + mode.toUpperCase() + ')', 'ok');
+    consoleBtn.classList.add('ready');
+  }
+
+  function resetConnection(message) {
+    state.connected = false;
+    state.device = null;
+    setConsoleMode('xml');
+    connectBtn.disabled = false;
+    connectBtn.textContent = 'Connect';
+    connectBtn.classList.remove('connected');
+    deviceLine.textContent = 'Not connected';
+    lastEl.textContent = '';
+    consoleBtn.classList.remove('ready');
+    setStatus(message || 'Disconnected', 'idle');
+  }
+
+  connectBtn.addEventListener('click', () => {
+    if (state.connected) {
+      connectBtn.disabled = true;
+      setStatus('Disconnecting...', 'busy');
+      bridge.disconnect();
+      return;
+    }
+    connectNow();
+  });
+
+  scanBtn.addEventListener('click', () => {
+    scanBtn.disabled = true;
+    chipBox.innerHTML = '';
+    state.devices = [];
+    setStatus('Scanning UDP 25860 ...', 'busy');
+    bridge.scan();
+  });
+
+  ipEl.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      connectNow();
+    }
+  });
+
+  function addDevice(d) {
+    if (state.devices.some((x) => x.ip === d.ip)) {
+      return;
+    }
+    state.devices.push(d);
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = d.model + ' \u00b7 ' + d.ip;
+    chip.title = 'SN ' + d.sn;
+    chip.addEventListener('click', () => {
+      ipEl.value = d.ip;
+      deviceLine.textContent = d.model + '  \u00b7  SN ' + d.sn
+        + '  \u00b7  platform ' + d.platform + '  \u00b7  sw ' + d.sw;
+      setStatus('Selected ' + d.model + ' - press Connect', 'idle');
+    });
+    chipBox.appendChild(chip);
+    if (!ipEl.value.trim()) {
+      ipEl.value = d.ip;
+    }
+  }
+
+  // ------------------------------------------------------------------- keys
+
+  function sendKey(name) {
+    if (!state.connected) {
+      setStatus('Not connected - press Connect', 'err');
+      return;
+    }
+    bridge.key(name);
+  }
+
+  document.querySelectorAll('[data-key]').forEach((btn) => {
+    let repeatDelay = null;
+    let repeatTimer = null;
+
+    const stopRepeat = () => {
+      if (repeatDelay !== null) { clearTimeout(repeatDelay); repeatDelay = null; }
+      if (repeatTimer !== null) { clearInterval(repeatTimer); repeatTimer = null; }
+    };
+
+    btn.addEventListener('pointerdown', (event) => {
+      if (event.button !== undefined && event.button !== 0) {
+        return;
+      }
+      event.preventDefault();
+      btn.classList.add('pressed');
+      sendKey(btn.dataset.key);
+      if (btn.hasAttribute('data-repeat')) {
+        stopRepeat();
+        repeatDelay = setTimeout(() => {
+          repeatTimer = setInterval(() => {
+            sendKey(btn.dataset.key);
+            haptic('tick');
+          }, 300);
+        }, 450);
+      }
+      try { btn.setPointerCapture(event.pointerId); } catch (_) {}
+    });
+
+    const release = (event) => {
+      stopRepeat();
+      btn.classList.remove('pressed');
+      try { btn.releasePointerCapture(event.pointerId); } catch (_) {}
+    };
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('lostpointercapture', release);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
+  // Keyboard control for desktop testing.
+  const KEYMAP = {
+    ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+    Enter: 'ok', ' ': 'ok', Backspace: 'back', Escape: 'back',
+    '+': 'volup', '=': 'volup', '-': 'voldown',
+    PageUp: 'pageup', PageDown: 'pagedown',
+    h: 'home', m: 'mute', n: 'menu'
+  };
+  document.addEventListener('keydown', (event) => {
+    const tag = event.target && event.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') {
+      return;
+    }
+    const name = KEYMAP[event.key] || (/^[0-9]$/.test(event.key) ? event.key : null);
+    if (!name) {
+      return;
+    }
+    event.preventDefault();
+    if (!event.repeat) {
+      sendKey(name);
+    }
+  });
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---------------------------------------------------------------- console
+
+  function appendConsole(text) {
+    if (!text) {
+      return;
+    }
+    if (outEl.textContent.length > 60000) {
+      outEl.textContent = outEl.textContent.slice(-40000);
+    }
+    outEl.textContent += text;
+    outEl.scrollTop = outEl.scrollHeight;
+  }
+
+  consoleBtn.addEventListener('click', () => {
+    consoleEl.classList.toggle('hidden');
+    if (!consoleEl.classList.contains('hidden')) {
+      consoleEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+  $('#closeRaw').addEventListener('click', () => consoleEl.classList.add('hidden'));
+  $('#clearRaw').addEventListener('click', () => { outEl.textContent = ''; });
+
+  $('#sendRaw').addEventListener('click', () => {
+    const rid = parseInt($('#rid').value, 10);
+    if (!Number.isFinite(rid)) {
+      appendConsole('! request id must be a number\n\n');
+      return;
+    }
+    appendConsole('.. request ' + rid + '\n');
+    bridge.raw(rid, $('#body').value, $('#readReply').checked);
+  });
+
+  // ------------------------------------------------------------------ start
+
+  try {
+    const saved = localStorage.getItem('stb_ip');
+    if (saved) {
+      ipEl.value = saved;
+    }
+  } catch (_) {}
+
+  setStatus('Ready - scan or enter the box IP', 'idle');
+
+  if (location.search.includes('demo')) {
+    setTimeout(connectNow, 350);
+  }
+})();
+</script>
+</body>
+</html>
+
